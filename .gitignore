@@ -1,28 +1,34 @@
-bd/dados/
-bd/servidor.log
-node_modules/
-dist-desktop/
-
-# Variaveis de ambiente
+# Variáveis de ambiente e credenciais
 .env
 .env.*
 !.env.example
 
-# Banco de dados
-bd/dados/
+# Bancos de dados locais
 *.db
 *.sqlite
 *.sqlite3
 
+# Dumps e backups de banco de dados
+*.sql
+*.dump
+*.bak
+
+# Pastas de banco de dados locais
+database/
+databases/
+db/
+
+# Dependências
+node_modules/
+
+# Arquivos de build
+dist/
+build/
+
 # Logs
 *.log
 
-# Dependencias
-node_modules/
-
-# Builds
-dist-desktop/
-
-# Arquivos sensiveis
-secrets/
-credentials/
+# Sistema operacional e editor
+.DS_Store
+Thumbs.db
+.vscode/
