@@ -1,0 +1,12 @@
+PAYFLUX - PASTA DE EXECUCAO
+===========================
+Tudo o que voce precisa para abrir e manter o sistema esta nesta pasta.
+
+1) criar-atalho.bat     Execute UMA vez. Cria o atalho "PayFlux" (com o simbolo PF) na area de trabalho.
+2) PayFlux.vbs          Abre o sistema sem janela preta (e o que o atalho usa).
+3) iniciar.bat          Abre o sistema com janela visivel (util se algo der errado).
+4) redefinir-senha.bat  Esqueceu a senha? Redefine sem apagar os dados.
+
+Requisito: Node.js 22.13 ou superior (https://nodejs.org).
+Para encerrar: botao "Encerrar sistema" no menu lateral do PayFlux.
+Os dados ficam em ..\bd\dados. Faca backup em Configuracoes > Baixar backup.

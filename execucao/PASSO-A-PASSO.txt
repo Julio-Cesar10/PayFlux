@@ -1,0 +1,153 @@
+==============================================================================
+ PAYFLUX - PASSO A PASSO (Windows)
+==============================================================================
+Todos os comandos são para o PowerShell (não precisa ser administrador, salvo
+quando indicado). Para abrir: tecla Windows > digite "PowerShell" > Enter.
+
+O PayFlux tem duas formas de uso. Escolha UMA:
+
+  A) PAYFLUX DESKTOP (recomendado): aplicativo com instalador .exe. O computador
+     da loja NÃO precisa ter nada instalado (nem Node.js, nem internet).
+  B) MODO SERVIDOR (alternativo): roda a partir do zip e exige Node.js.
+
+==============================================================================
+ A) PAYFLUX DESKTOP
+==============================================================================
+
+------------------------------------------------------------------------------
+ A1 - GERAR O INSTALADOR (uma vez, em um PC com internet)
+------------------------------------------------------------------------------
+Este é o PC onde você recebeu o payflux.zip (o "computador de desenvolvimento").
+Ele precisa de internet e do Node.js 22.13+ (o instalar.ps1 instala se faltar).
+
+1. Extraia o sistema:
+
+     Expand-Archive -Path "$env:USERPROFILE\Downloads\payflux.zip" -DestinationPath "$env:USERPROFILE" -Force
+     cd "$env:USERPROFILE\payflux"
+
+2. Se o Node.js ainda não estiver instalado (se instalar, feche e reabra o PowerShell):
+
+     powershell -ExecutionPolicy Bypass -File .\execucao\instalar.ps1
+
+3. Gere o instalador (baixa o Electron, compila e empacota; leva alguns minutos):
+
+     powershell -ExecutionPolicy Bypass -File .\execucao\gerar-instalador.ps1
+
+4. Ao final, a pasta  dist-desktop  abre sozinha com:
+
+     PayFlux-Instalador-1.0.0.exe   instalador (cria atalho PayFlux com o ícone do Rei dos Salgados)
+     PayFlux-Portatil-1.0.0.exe     versão portátil (um único .exe, sem instalar)
+
+   Se aparecer o erro "Cannot create symbolic link" ao gerar, ative o Modo de
+   desenvolvedor (Configurações > Sistema > Para desenvolvedores) ou abra o
+   PowerShell como administrador e repita o passo 3.
+
+------------------------------------------------------------------------------
+ A2 - INSTALAR NO COMPUTADOR DA LOJA (sem nada instalado)
+------------------------------------------------------------------------------
+1. Copie para o computador da loja SOMENTE o arquivo  PayFlux-Instalador-1.0.0.exe
+   (pen drive, rede, etc.).
+
+2. Instale (duplo clique) ou, pelo PowerShell, de forma silenciosa:
+
+     Start-Process -FilePath "$env:USERPROFILE\Downloads\PayFlux-Instalador-1.0.0.exe" -ArgumentList '/S' -Wait
+
+   A instalação é por usuário (não pede administrador) e cria o atalho PayFlux
+   na área de trabalho e no menu Iniciar.
+
+3. Abra o PayFlux. Primeiro acesso: crie o login e a senha do administrador e
+   ANOTE o código de recuperação (aparece uma única vez).
+
+   Windows SmartScreen pode avisar "aplicativo não reconhecido" (o instalador não
+   é assinado digitalmente): clique em "Mais informações" > "Executar assim mesmo".
+
+Onde ficam os dados:   %APPDATA%\PayFlux\dados
+Conferir:              Get-ChildItem "$env:APPDATA\PayFlux\dados"
+
+------------------------------------------------------------------------------
+ A3 - LEVAR OS DADOS DE UM COMPUTADOR PARA OUTRO
+------------------------------------------------------------------------------
+1. No computador antigo: PayFlux > Configurações > "Backup criptografado" >
+   digite uma frase (mín. 8 caracteres) > "Baixar backup" (arquivo .pfbackup).
+2. Anote a FRASE e o CÓDIGO DE RECUPERAÇÃO em papel.
+3. No computador novo: instale (A2), crie o login do primeiro acesso e use
+   Configurações > "Backup criptografado" > frase > "Importar backup".
+4. Entre com o login e a senha que o computador antigo tinha na data do backup.
+Não copie a pasta de dados diretamente: use sempre o backup criptografado.
+
+------------------------------------------------------------------------------
+ A4 - COMANDOS ÚTEIS (PayFlux Desktop)
+------------------------------------------------------------------------------
+Encerrar o PayFlux (também funciona fechar a janela ou "Encerrar sistema"):
+     Stop-Process -Name PayFlux -Force
+
+Abrir de novo (instalado por usuário):
+     Start-Process "$env:LOCALAPPDATA\Programs\PayFlux\PayFlux.exe"
+
+Atualizar para uma nova versão: gere o novo instalador (A1) e execute-o por cima;
+os dados em %APPDATA%\PayFlux\dados são mantidos.
+
+Desinstalar (os dados são mantidos): Configurações > Aplicativos > PayFlux > Desinstalar.
+Apagar também os dados (IRREVERSÍVEL - faça backup antes):
+     Remove-Item "$env:APPDATA\PayFlux" -Recurse -Force
+
+Esqueceu a senha (precisa do CÓDIGO DE RECUPERAÇÃO). Use o modo servidor (B) ou,
+com o Node.js instalado, na pasta do projeto, apontando para os dados do desktop:
+     $env:PAYFLUX_DATA = "$env:APPDATA\PayFlux\dados"
+     powershell -ExecutionPolicy Bypass -File .\execucao\redefinir-senha.ps1
+
+==============================================================================
+ B) MODO SERVIDOR (a partir do zip, com Node.js)
+==============================================================================
+1. Extraia e instale (Node.js, proteção da pasta de dados, atalho e teste):
+
+     Expand-Archive -Path "$env:USERPROFILE\Downloads\payflux.zip" -DestinationPath "$env:USERPROFILE" -Force
+     cd "$env:USERPROFILE\payflux"
+     powershell -ExecutionPolicy Bypass -File .\execucao\instalar.ps1
+
+   (Se o Node.js for instalado, feche o PowerShell, abra outro e repita só o último comando.
+    Sem internet: instale antes o Node.js 22.13+ por um instalador .msi levado em pen drive.)
+
+2. Abra o atalho PayFlux na área de trabalho (abre em janela de aplicativo do Edge).
+3. Encerrar: botão "Encerrar sistema" no menu. À força:
+     Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+4. Dados em  .\bd\dados  (pasta do projeto). Backup e restauração: igual ao item A3.
+5. Esqueceu a senha (precisa do código de recuperação):
+     powershell -ExecutionPolicy Bypass -File .\execucao\redefinir-senha.ps1
+6. Atualizar (feche o PayFlux antes; os dados em bd\dados são mantidos):
+     Expand-Archive -Path "$env:USERPROFILE\Downloads\payflux.zip" -DestinationPath "$env:USERPROFILE" -Force
+     powershell -ExecutionPolicy Bypass -File .\execucao\instalar.ps1
+7. Registro de erros:   Get-Content .\bd\servidor.log -Tail 50
+8. Teste automático:    node --disable-warning=ExperimentalWarning .\backend\testes\api.teste.js
+
+==============================================================================
+ USO NO DIA A DIA (qualquer modo)
+==============================================================================
+- Faça o backup criptografado ao fechar o caixa e guarde o arquivo e a frase
+  fora do computador.
+- A sessão expira após 30 minutos sem uso; após 5 senhas erradas o acesso é
+  bloqueado por 5 minutos.
+
+==============================================================================
+ SEGURANÇA (RESUMO)
+==============================================================================
+- O sistema só responde dentro do próprio computador (127.0.0.1). Não usa
+  internet, domínio, serviços externos nem chaves guardadas em arquivos.
+- Os dados ficam na pasta do usuário do Windows com acesso restrito a ele.
+  Não compartilhe o usuário do Windows; use senha e bloqueio de tela.
+- CPF e chave PIX dos funcionários ficam cifrados no banco. A chave só existe
+  na memória enquanto alguém está logado e é protegida pela senha e pelo código
+  de recuperação.
+- Backups são sempre criptografados com a frase que você escolhe.
+- Recomendado: BitLocker (Windows Pro). Estado:  manage-bde -status
+
+==============================================================================
+ PASTAS DO PROJETO
+==============================================================================
+ desktop\   aplicativo desktop (Electron)
+ build\     ícones do instalador
+ execucao\  scripts e este guia
+ backend\   servidor: http, rotas, servicos, dominio, validacao, seguranca, banco
+ frontend\  interface (src = fontes, dist = versão pronta)
+ bd\        banco: schema.sql, indices.sql, dados-iniciais.sql (e dados\ no modo servidor)
+ docs\      documentação técnica

@@ -1,0 +1,28 @@
+bd/dados/
+bd/servidor.log
+node_modules/
+dist-desktop/
+
+# Variaveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Banco de dados
+bd/dados/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# Dependencias
+node_modules/
+
+# Builds
+dist-desktop/
+
+# Arquivos sensiveis
+secrets/
+credentials/
